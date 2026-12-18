@@ -257,3 +257,93 @@ render();
 </script>
 </body>
 </html>
+<script>
+	<script>
+  // 1. Offline State & 4-Currency Wallet
+  const state = JSON.parse(localStorage.getItem('learn_app_state')) || {
+    xp: 0,
+    courage: 0,
+    prime: 0,
+    share: 0,
+    darkMode: false,
+    festivalIndex: 0
+  };
+
+  const festivals = [
+    { name: 'Sage Default', bg: '#f6f8f5', accent: '#2e6f40' },
+    { name: 'Diwali Gold', bg: '#fdf8ee', accent: '#b45309' },
+    { name: 'Holi Spring', bg: '#f5f7fb', accent: '#6d28d9' },
+    { name: 'Makar Sankranti', bg: '#f0f9ff', accent: '#0369a1' }
+  ];
+
+  function saveState() {
+    localStorage.setItem('learn_app_state', JSON.stringify(state));
+    updateStatsUI();
+  }
+
+  function updateStatsUI() {
+    const map = { 'xp-val': state.xp, 'cp-val': state.courage, 'pp-val': state.prime, 'sp-val': state.share };
+    Object.entries(map).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    });
+  }
+
+  // 2. Theme & Festival Toggles
+  function applyTheme() {
+    const fest = festivals[state.festivalIndex];
+    document.body.style.backgroundColor = state.darkMode ? '#000000' : fest.bg;
+    document.body.style.color = state.darkMode ? '#f1f5f9' : '#1e293b';
+  }
+
+  function toggleDarkMode() {
+    state.darkMode = !state.darkMode;
+    applyTheme();
+    saveState();
+  }
+
+  function cycleFestival() {
+    state.festivalIndex = (state.festivalIndex + 1) % festivals.length;
+    applyTheme();
+    saveState();
+    alert('Festival Theme: ' + festivals[state.festivalIndex].name);
+  }
+
+  // 3. Tamper-Proof SHA-256 .json Backup
+  async function downloadBackup() {
+    const raw = JSON.stringify(state);
+    const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw + '_LEARN_APP'));
+    const checksum = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const blob = new Blob([JSON.stringify({ state, checksum }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'learn-app-save.json';
+    a.click();
+  }
+
+  // 4. Award Points Helper (Connect to Quizzes & Games)
+  function rewardLearner(xp = 10, courage = 0, prime = 0) {
+    state.xp += xp;
+    state.courage += courage;
+    state.prime += prime;
+    saveState();
+  }
+
+  // Initialize on load
+  applyTheme();
+  updateStatsUI();
+	//Auto-bind buttons by their visible text
+  document.querySelectorAll('button, a').forEach(btn => {
+    const label = btn.textContent.toLowerCase();
+    if (label.includes('theme')) btn.onclick = toggleDarkMode;
+    else if (label.includes('festival')) btn.onclick = cycleFestival;
+    else if (label.includes('backup')) btn.onclick = downloadBackup;
+    else if (label.includes('track') || label.includes('trial') || label.includes('examiner')) {
+      btn.onclick = () => {
+        rewardLearner(15, 5, 0);
+        alert('Track unlocked! +15 XP & +5 Courage Points earned.');
+      };
+    }
+  });</script>
+	</body>
+	</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEARN-APP • Eco AI & Olympiad Studio</title>
+<style>
+  :root {
+    --bg: #f4f7f2; --card: #ffffff; --text: #1b2e22; --muted: #526b5c;
+    --primary: #2d6a4f; --accent: #d97706; --border: #d8e2dc;
+  }
+  body.dark {
+    --bg: #0f1713; --card: #18241e; --text: #e8f0eb; --muted: #9eb3a6;
+    --primary: #52b788; --accent: #f59e0b; --border: #283b31;
+  }
+  body.festival-in { --primary: #c2410c; --accent: #eab308; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; transition: 0.2s; }
+  header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 10; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary); }
+  .pill { font-size: 0.75rem; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; color: var(--text); }
+  .wallet { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 0.8rem; font-weight: 600; }
+  .wallet span { background: var(--bg); padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); }
+  .guest-bar { background: #e9f5ee; color: #1b4332; padding: 8px 14px; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  body.dark .guest-bar { background: #163024; color: #b7e4c7; }
+  .container { max-width: 960px; margin: 16px auto; padding: 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  h2, h3 { margin: 0 0 8px 0; }
+  p { margin: 0 0 12px 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+  button { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+  button.sec { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+  button.warn { background: var(--accent); color: #fff; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+  .tab { background: var(--card); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .robot-grid { display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; margin: 12px 0; }
+  .cell { width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--bg); }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">🌱 LEARN-APP <span id="lvlBadge" class="pill">Lvl 1 • Seedling</span></div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <select id="langSel" class="pill" onchange="saveState()">
+        <option>English</option><option>हिन्दी (Hindi)</option><option>বাংলা (Bengali)</option>
+        <option>தமிழ் (Tamil)</option><option>తెలుగు (Telugu)</option><option>मराठी (Marathi)</option>
+        <option>संताली (Santali)</option><option>Español</option><option>Français</option>
+      </select>
+      <button class="pill" onclick="toggleMode()" id="netBtn">🌿 Offline 24/7</button>
+      <button class="pill" onclick="toggleFestival()">🪔 Festival</button>
+      <button class="pill" onclick="document.body.classList.toggle('dark')">🌓 Theme</button>
+    </div>
+  </div>
+  <div class="wallet">
+    <span>✨ XP: <b id="xp">0</b></span>
+    <span>💚 Courage: <b id="cp">50</b></span>
+    <span>🧩 Prime: <b id="pp">20</b></span>
+    <span>📣 Promo: <b id="sp">0</b></span>
+    <span>🧢 Cap: <b id="cap">Invited Explorer</b></span>
+  </div>
+</header>
+
+<div class="guest-bar">
+  <span>Guest Mode active (0 login needed — auto-saved on device).</span>
+  <div style="display:flex; gap:6px;">
+    <button class="sec" style="padding:4px 8px; font-size:0.78rem;" onclick="downloadSave()">💾 Backup (.json)</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('doors', this)">🚪 3 Tracks</button>
+    <button class="tab" onclick="showTab('kids', this)">🧩 Kids Olympiad Game</button>
+    <button class="tab" onclick="showTab('quiz', this)">📝 Diagnostic Quiz & AI</button>
+    <button class="tab" onclick="showTab('builder', this)">🎮 Genre Game Builder</button>
+    <button class="tab" onclick="showTab('avatar', this)">🦉 Avatar & Promo</button>
+  </div>
+
+  <!-- 3 DOORS -->
+  <div id="doors" class="section">
+    <div class="grid">
+      <div class="card">
+        <h3>1. Kids Olympiads (7–12)</h3>
+        <p>100% login-free. Play logic task-games & train for SOF NCO, Bebras, ZCO, USACO & 15 Olympiads with zero jargon.</p>
+        <button onclick="showTab('kids', document.querySelectorAll('.tab')[1])">Enter Kids Track</button>
+      </div>
+      <div class="card">
+        <h3>2. Teens & Uni Builders (13+)</h3>
+        <p>Daily micro-projects, 1-click Colab AI model training, & Examiner AI rubric checks (School / Uni / Grad levels).</p>
+        <button onclick="showTab('quiz', document.querySelectorAll('.tab')[2])">Test Examiner AI</button>
+      </div>
+      <div class="card">
+        <h3>3. Adults Tech Growth (18+)</h3>
+        <p>Try free IT Skill Evaluation first, then sign in with Gmail to launch real websites, apps & custom AI assistants.</p>
+        <button class="sec" onclick="alert('Free Trial Started! Complete 1 sample IT check before linking Gmail.')">Start Free Trial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KIDS OLYMPIAD MINI-GAME -->
+  <div id="kids" class="section hidden">
+    <div class="card">
+      <h3>🤖 Eco-Robot Path (ZIO / Bebras Logic Mini-Game)</h3>
+      <p>Guide the Solar Bot (🤖) to the Tree (🌳) in 4 moves! Earn <b>+15 Prime Points</b> & <b>+60 XP</b>.</p>
+      <div class="robot-grid" id="grid"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="moveBot(1,0)">➡️ Right</button>
+        <button onclick="moveBot(0,1)">⬇️ Down</button>
+        <button class="sec" onclick="resetBot()">🔄 Reset</button>
+      </div>
+      <p id="botMsg" style="margin-top:10px; font-weight:600; color:var(--primary);"></p>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC QUIZ + EXAMINER AI -->
+  <div id="quiz" class="section hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3>📝 Diagnostic Placement Quiz</h3>
+        <select id="examLvl" class="pill">
+          <option>School Level</option><option>University Level</option><option>Graduate Level</option>
+        </select>
+      </div>
+      <p><b>Q1 (Algorithmic Complexity):</b> If N = 100,000 in a ZCO / USACO problem with a 1-second limit, which loop survives?</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="sec" onclick="answerQuiz(false)">Nested O(N²) loop</button>
+        <button onclick="answerQuiz(true)">Single O(N log N) pass</button>
+      </div>
+      <div id="quizResult" class="hidden" style="padding:12px; background:var(--bg); border-radius:10px; border:1px solid var(--border);"></div>
+      <div id="crossroads" class="hidden" style="margin-top:12px;">
+        <p><b>Post-Exam 3-Choice Crossroads:</b></p>
+        <button class="sec" onclick="alert('Archived to Growth Board! Syllabus reset to Targeted Weak-Topic Mode.')">🔄 Restart & Rebuild</button>
+        <button onclick="alert('Promoted to Next Tier! INOI / Silver & Game Studio unlocked.')">🚀 Move Forward</button>
+        <button class="sec" onclick="alert('Progress safely held! 5-min daily Prime Puzzles activated.')">🌿 Keep Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENRE GAME BUILDER + MISSION TRIAL -->
+  <div id="builder" class="section hidden">
+    <div class="card">
+      <h3>🎮 Genre Game Builder & Community Mission Trial</h3>
+      <p>Pick a genre template to build (100% offline-ready) and publish a Mission Test Trial to get your first downloaders:</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <span class="pill">🗡️ RPG Quest</span><span class="pill">🔭 FPS / 3D Explorer</span>
+        <span class="pill">🧩 Olympiad Puzzle</span><span class="pill">🏃 2D Platformer</span><span class="pill">🌾 Strategy Sim</span>
+      </div>
+      <button onclick="addXP(100, 30); alert('Game Published to Community Support! 3 Mission Trial tasks created.')">🚀 Request Community Support & Launch Trial</button>
+    </div>
+  </div>
+
+  <!-- AVATAR STATS & PROMO POINTS -->
+  <div id="avatar" class="section hidden">
+    <div class="grid">
+      <div class="card">
+        <h3>🦉 Eco-Avatar & Prime Stat Upgrader</h3>
+        <p>Spend puzzle-earned <b>Prime Points (10 PP)</b> to upgrade stats (0 pay-to-win):</p>
+        <div class="stat-row"><span>⚡ Speed: <b id="stSpeed">1</b></span><button class="sec" onclick="upStat('speed')">+1 (10 PP)</button></div>
+        <div class="stat-row"><span>🎯 Agility: <b id="stAgil">1</b></span><button class="sec" onclick="upStat('agil')">+1 (10 PP)</button></div>
+        <div class="stat-row"><span>🛡️ Strength: <b id="stStr">1</b></span><button class="sec" onclick="upStat('str')">+1 (10 PP)</button></div>
+        <div class="stat-row"><span>Stamina: <b id="stStam">1</b></span><button class="sec" onclick="upStat('stam')">+1 (10 PP)</button></div>
+      </div>
+      <div class="card">
+        <h3>High-Value Promotion & Anti-Bot Gate</h3>
+        <p>Friends who join via your link get the <b>Invited Explorer Cap</b>. Once they finish <b>4 quiz levels</b>, you earn <b>1 Promotion Point</b> + <b>Community Ambassador Cap</b>!</p>
+        <button onclick="simulateReferral()">Simulate Friend Completing 4 Levels (+1 Promo Pt)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = JSON.parse(localStorage.getItem('learnAppSave')) || {
+  xp: 0, cp: 50, pp: 20, sp: 0, cap: 'Invited Explorer',
+  speed: 1, agil: 1, str: 1, stam: 1, online: false
+};
+let bot = { x: 0, y: 0 }, goal = { x: 2, y: 2 };
+
+function render() {
+  const lvl = Math.floor(state.xp / 100) + 1;
+  document.getElementById('lvlBadge').textContent = 'Lvl ' + lvl + ' • ' + (lvl < 3 ? 'Seedling' : 'Logic Ranger');
+  document.getElementById('xp').textContent = state.xp;
+  document.getElementById('cp').textContent = state.cp;
+  document.getElementById('pp').textContent = state.pp;
+  document.getElementById('sp').textContent = state.sp;
+  document.getElementById('cap').textContent = state.cap;
+  document.getElementById('stSpeed').textContent = state.speed;
+  document.getElementById('stAgil').textContent = state.agil;
+  document.getElementById('stStr').textContent = state.str;
+  document.getElementById('stStam').textContent = state.stam;
+  document.getElementById('netBtn').textContent = state.online ? 'Online Co-Op' : 'Offline 24/7';
+  drawGrid(); saveState();
+}
+function saveState() { localStorage.setItem('learnAppSave', JSON.stringify(state)); }
+function addXP(x, c, p) { state.xp += x; state.cp += (c||0); state.pp += (p||0); render(); }
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleMode() { state.online = !state.online; render(); }
+function toggleFestival() { document.body.classList.toggle('festival-in'); }
+
+function drawGrid() {
+  const g = document.getElementById('grid'); g.innerHTML = '';
+  for (let y=0; y<3; y++) for (let x=0; x<4; x++) {
+    const d = document.createElement('div'); d.className = 'cell';
+    d.textContent = (x===bot.x && y===bot.y) ? 'R' : (x===goal.x && y===goal.y) ? 'T' : '.';
+    g.appendChild(d);
+  }
+}
+function moveBot(dx, dy) {
+  bot.x = Math.min(3, Math.max(0, bot.x + dx));
+  bot.y = Math.min(2, Math.max(0, bot.y + dy));
+  drawGrid();
+  if (bot.x === goal.x && bot.y === goal.y) {
+    document.getElementById('botMsg').textContent = 'Tree planted! +60 XP & +15 Prime Points earned!';
+    addXP(60, 10, 15);
+  }
+}
+function resetBot() { bot = { x:0, y:0 }; document.getElementById('botMsg').textContent = ''; drawGrid(); }
+
+function answerQuiz(ok) {
+  const lvl = document.getElementById('examLvl').value;
+  const box = document.getElementById('quizResult'); box.classList.remove('hidden');
+  document.getElementById('crossroads').classList.remove('hidden');
+  if (ok) {
+    addXP(100, 25, 10);
+    box.innerHTML = '<b>Examiner AI (' + lvl + ') - 10/10 Rubric:</b> Spot on! O(N log N) runs ~1.7x10^6 ops, well within 1s. Rank #12 in your bracket! (+100 XP)';
+  } else {
+    addXP(20, 15, 0);
+    box.innerHTML = '<b>Examiner AI Mistake Coach (' + lvl + '):</b> O(N^2) for N=10^5 does 10^10 ops (~100s -> TLE!). Retry with sorting/prefix sums for +25 Courage Points!';
+  }
+}
+function upStat(k) {
+  if (state.pp < 10) return alert('Solve Olympiad puzzles to earn 10 Prime Points!');
+  state.pp -= 10; state[k]++; render();
+}
+function simulateReferral() {
+  state.sp += 1; state.cap = 'Community Ambassador'; addXP(150, 50, 0);
+  alert('4/4 Levels Verified! +1 High-Value Promotion Point & Community Ambassador Cap unlocked!');
+}
+function downloadSave() {
+  const blob = new Blob([JSON.stringify(state)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'LEARN-APP-Save.json'; a.click();
+}
+render();
+</script>
+</body>
+</html>
